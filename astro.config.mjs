@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SITE_ORIGIN = 'https://mutalibcs.github.io';
+const SITE_ORIGIN = 'https://abdulmutalib.com';
 const ROOT_DIR = process.cwd();
 const PUBS_DIR = path.join(ROOT_DIR, 'src', 'content', 'publications');
 

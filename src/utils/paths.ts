@@ -5,7 +5,7 @@
 
 const rawBase = import.meta.env.BASE_URL ?? '/';
 export const BASE_PATH = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
-export const SITE_ORIGIN = 'https://mutalibcs.github.io';
+export const SITE_ORIGIN = 'https://abdulmutalib.com';
 
 /**
  * Transforms an internal relative or absolute path to correctly respect BASE_PATH.
