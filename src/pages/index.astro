@@ -1,4 +1,10 @@
 ---
+import EmailLink from '../components/EmailLink.astro';
+import { Image } from 'astro:assets';
+import portrait from '../assets/profile.png';
+import { cvData } from '../data/cv';
+import { news } from '../data/news';
+import NewsList from '../components/NewsList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PublicationEntry from '../components/PublicationEntry.astro';
 import { profile } from '../data/profile';
@@ -21,6 +27,7 @@ const profileJsonLd = {
   '@type': 'ProfilePage',
   mainEntity: {
     '@type': 'Person',
+    '@id': toAbsoluteUrl('/#person'),
     name: profile.name,
     jobTitle: profile.role,
     worksFor: {
@@ -33,7 +40,6 @@ const profileJsonLd = {
         name: 'North East University Bangladesh'
       }
     ],
-    email: `mailto:${profile.email}`,
     url: toAbsoluteUrl('/'),
     image: toAbsoluteUrl('/profile.png'),
     sameAs: profile.profiles.map((p) => p.url),
@@ -66,8 +72,10 @@ const profileJsonLd = {
 
         <div class="hero-portrait-col">
           <div class="portrait-wrapper">
-            <img
-              src={toUrl('/profile.png')}
+            <Image
+              src={portrait}
+              format="webp"
+              densities={[1, 2]}
               alt="Portrait of Md Abdul Mutalib"
               class="portrait-img"
               width="180"
@@ -77,11 +85,13 @@ const profileJsonLd = {
             />
           </div>
         </div>
-      </div>
 
-      <p class="hero-bio">
-        {profile.bioIntroduction}
-      </p>
+        <div class="hero-bio">
+          <p>I am a researcher at the <strong>Bio-Computing Research Center, Harbin Institute of Technology, Shenzhen (HITSZ)</strong>. My research interests lie at the intersection of <strong>Computer Vision, 3D Vision, Medical Image Analysis, and Deep Learning Architectures</strong>.</p>
+          <p>My work focuses on advancing intelligent visual computing methods, with particular interests in <strong>3D Scene Understanding, 3D Gaussian Splatting, Semantic and Temporal Modelling, Surgical Imaging, and Noise-Robust Medical Image Analysis</strong>. I am also interested in developing robust and efficient deep learning frameworks for medical imaging applications, particularly in <strong>Neuroimaging and Chest Radiography</strong>.</p>
+          <p>Broadly, my research aims to explore innovative computational approaches that enhance visual representation, image understanding, and the reliability of AI-driven medical imaging systems.</p>
+        </div>
+      </div>
 
       <div class="hero-actions">
         <a href="#lead-research" class="btn-primary">
@@ -142,7 +152,7 @@ const profileJsonLd = {
 
         <div class="pub-actions">
           <a href={toUrl(`/publication/${leadSlug}/`)} class="pub-action-btn primary-action">
-            <span>Read Paper & Research Brief &rarr;</span>
+            <span>Read Paper &rarr;</span>
           </a>
 
           <a href={leadPub.data.publisherUrl} target="_blank" rel="noopener noreferrer" class="pub-action-btn">
@@ -154,9 +164,9 @@ const profileJsonLd = {
               <span>📄 {leadPub.data.pdfVersionLabel || 'Full Text (PDF)'}</span>
             </a>
           ) : (
-            <a href={`mailto:${profile.email}?subject=Author%20Copy%20Request%20-%20${encodeURIComponent(leadPub.data.title)}`} class="pub-action-btn">
+            <EmailLink subject={`Author Copy Request - ${leadPub.data.title}`} class="pub-action-btn">
               <span>✉️ Request Author Copy</span>
-            </a>
+            </EmailLink>
           )}
 
           <a href={toUrl(`/publication/${leadSlug}/#citation-section-${leadSlug}`)} class="pub-action-btn">
@@ -180,9 +190,58 @@ const profileJsonLd = {
       </div>
     </section>
 
-    <!-- 4. CV, Contact, and External Profiles: Direct links to CV, email, and verified academic profiles -->
-    <section class="connect-section" id="contact-connect" aria-label="Curriculum Vitae, Contact, and Profiles">
-      <h2 class="section-heading" style="margin-top: 1rem; font-size: 1.45rem;">Curriculum Vitae, Contact & Profiles</h2>
+    <section class="portfolio-section" aria-labelledby="background">
+      <h2 id="background" class="section-heading">Education, experience, and awards</h2>
+      <div class="background-grid">
+        <div>
+          <h3>Education</h3>
+          <ul role="list">
+            {cvData.education.slice(0, 3).map((entry) => (
+              <li>
+                <span class="background-date">{entry.period}</span>
+                <strong>{entry.degree}</strong>
+                <span>{entry.institution}</span>
+                {entry.scholarship && <span>{entry.scholarship}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3>Experience</h3>
+          <ul role="list">
+            {cvData.experience.slice(0, 3).map((entry) => (
+              <li>
+                <span class="background-date">{entry.period}</span>
+                <strong>{entry.role}</strong>
+                <span>{entry.organization}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3>Awards</h3>
+          <ul role="list">
+            {cvData.awards.slice(0, 3).map((entry) => (
+              <li>
+                <span class="background-date">{entry.year}</span>
+                <strong>{entry.title}</strong>
+                <span>{entry.organization}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-section" aria-labelledby="news">
+      <h2 id="news" class="section-heading">News</h2>
+      <NewsList entries={news.slice(0, 3)} />
+      <p><a href={toUrl('/news/')}>View all news</a></p>
+    </section>
+
+    <!-- CV and contact -->
+    <section class="connect-section" id="contact-connect" aria-label="Curriculum Vitae and Contact">
+      <h2 class="section-heading" style="margin-top: 1rem; font-size: 1.45rem;">Curriculum Vitae & Contact</h2>
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-top: 1rem;">
         <!-- CV Card -->
@@ -207,28 +266,67 @@ const profileJsonLd = {
           <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.75rem; line-height: 1.5;">
             Open to prospective PhD supervision inquiries, research collaborations, and academic discussions in Medical AI and 3D Computer Vision.
           </p>
-          <a href={`mailto:${profile.email}`} style="font-weight: 600; font-size: 1rem; word-break: break-all;">
-            ✉️ {profile.email}
-          </a>
+          <EmailLink style="font-weight: 600; font-size: 1rem; word-break: break-all;">
+            ✉️ Send email
+          </EmailLink>
           <span style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-top: 0.35rem;">
             {profile.researchCenter}, {profile.affiliation}
           </span>
         </div>
       </div>
 
-      <!-- Verified External Academic & Code Profiles -->
-      <div style="margin-top: 1.25rem; background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.15rem 1.25rem;">
-        <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.65rem;">
-          Verified Academic & Research Profiles:
-        </span>
-        <div class="social-chips" aria-label="Verified Academic & Code Profiles">
-          {profile.profiles.map((p) => (
-            <a href={p.url} target="_blank" rel="noopener noreferrer" class="social-chip">
-              <span>{p.label} &rarr;</span>
-            </a>
-          ))}
-        </div>
-      </div>
     </section>
   </div>
 </BaseLayout>
+
+
+<style>
+  .background-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 2rem;
+    margin-block: 1.25rem;
+  }
+
+  .background-grid h3 {
+    margin: 0;
+    padding-block: 0.65rem;
+    border-top: 2px solid var(--accent-teal);
+    font-size: 1.2rem;
+  }
+
+  .background-grid ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .background-grid li {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.65rem;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .background-grid li + li {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .background-grid strong {
+    color: var(--text-primary);
+  }
+
+  .background-date {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 680px) {
+    .background-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

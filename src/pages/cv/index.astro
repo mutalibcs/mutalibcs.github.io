@@ -1,7 +1,7 @@
 ---
+import EmailLink from '../../components/EmailLink.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { cvData } from '../../data/cv';
-import { profile } from '../../data/profile';
 import { getCollection } from 'astro:content';
 import { toUrl } from '../../utils/paths';
 
@@ -34,9 +34,9 @@ const isSelf = (author: string) => author.toLowerCase().includes('mutalib');
         <a href={toUrl('/downloads/Md_Abdul_Mutalib_CV.pdf')} target="_blank" rel="noopener noreferrer" class="btn-primary">
           <span>📄 View / Open CV (PDF)</span>
         </a>
-        <a href={`mailto:${profile.email}?subject=Academic%20Inquiry%20-%20Md%20Abdul%20Mutalib`} class="btn-secondary">
+        <EmailLink subject="Academic Inquiry - Md Abdul Mutalib" class="btn-secondary">
           <span>✉️ Contact via Email</span>
-        </a>
+        </EmailLink>
       </div>
     </div>
 

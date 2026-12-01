@@ -12,7 +12,9 @@
     "preview": "astro preview",
     "check": "astro check",
     "validate": "node --import tsx scripts/validate.ts",
-    "test": "npm run check && npm run build && npm run validate"
+    "test": "npm run check && npm run build && npm run validate",
+    "refresh:citations": "node --import tsx scripts/refresh-citations.ts",
+    "check:links": "node --import tsx scripts/check-links.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -22,6 +24,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.9",
-    "tsx": "^4.19.3"
+    "sharp": "0.35.5",
+    "tsx": "^4.19.3",
+    "yaml": "^2.9.1"
   }
 }

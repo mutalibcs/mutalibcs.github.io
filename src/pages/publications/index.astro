@@ -12,6 +12,7 @@ allPubs.forEach((p) => {
   p.data.topics.forEach((t) => topicSet.add(t));
 });
 const uniqueTopics = Array.from(topicSet).sort();
+const years = [...new Set(allPubs.map((pub) => pub.data.year))].sort((a, b) => b - a);
 ---
 
 <BaseLayout
@@ -27,7 +28,7 @@ const uniqueTopics = Array.from(topicSet).sort();
     </header>
 
     <!-- Search & Filter Controls -->
-    <section class="filter-search-container" aria-label="Publication search and topic filters">
+    <section class="filter-search-container" aria-label="Publication search and filters">
       <div class="search-input-wrapper">
         <label for="pub-search" class="visually-hidden" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;">Search publications</label>
         <input
@@ -59,6 +60,19 @@ const uniqueTopics = Array.from(topicSet).sort();
             {topic}
           </button>
         ))}
+      </div>
+      <div class="filter-controls-row">
+        <label for="pub-year">Year</label>
+        <select id="pub-year" class="search-input">
+          <option value="">All years</option>
+          {years.map((year) => <option value={year}>{year}</option>)}
+        </select>
+        <label for="pub-role">Author role</label>
+        <select id="pub-role" class="search-input">
+          <option value="">All roles</option>
+          <option value="first">First author</option>
+          <option value="coauthor">Other co-author</option>
+        </select>
         <button type="button" id="reset-filters" class="reset-filter-btn" style="display: none;">Reset filters</button>
       </div>
     </section>
@@ -66,14 +80,14 @@ const uniqueTopics = Array.from(topicSet).sort();
     <!-- Publication Cards (rendered in static HTML) -->
     <div id="publications-list" aria-live="polite">
       {allPubs.map((pub) => (
-        <PublicationEntry pub={pub} />
+        <PublicationEntry pub={pub} heading="h2" />
       ))}
     </div>
 
     <!-- Empty Results State -->
     <div id="empty-state" class="empty-results-state" style="display: none;">
       <p style="font-size: 1.15rem; font-weight: 500; margin-bottom: 0.5rem;">No matching publications found.</p>
-      <p style="font-size: 0.9rem;">Try adjusting your search terms or clearing the selected topic filter.</p>
+      <p style="font-size: 0.9rem;">Try adjusting your search terms or clearing the selected filters.</p>
       <button type="button" id="clear-search-btn" class="pub-action-btn" style="margin-top: 0.5rem;">
         Clear search & filters
       </button>
@@ -90,6 +104,8 @@ const uniqueTopics = Array.from(topicSet).sort();
     const cards = document.querySelectorAll('#publications-list .pub-card');
     const emptyState = document.getElementById('empty-state');
 
+    const year = document.querySelector<HTMLSelectElement>('#pub-year');
+    const role = document.querySelector<HTMLSelectElement>('#pub-role');
     let activeTopic = 'all';
     let searchQuery = '';
 
@@ -120,9 +136,11 @@ const uniqueTopics = Array.from(topicSet).sort();
         const fullContent = `${title} ${authors} ${venue} ${topics}`;
 
         const matchesSearch = !searchQuery || fullContent.includes(searchQuery);
-        const matchesTopic = activeTopic === 'all' || topics.includes(activeTopic);
+        const matchesTopic = activeTopic === 'all' || topics.split('|').includes(activeTopic);
+        const matchesYear = !year?.value || card.getAttribute('data-year') === year.value;
+        const matchesRole = !role?.value || card.getAttribute('data-role') === role.value;
 
-        if (matchesSearch && matchesTopic) {
+        if (matchesSearch && matchesTopic && matchesYear && matchesRole) {
           (card as HTMLElement).style.display = '';
           visibleCount++;
         } else {
@@ -135,7 +153,7 @@ const uniqueTopics = Array.from(topicSet).sort();
       }
 
       if (resetBtn) {
-        resetBtn.style.display = activeTopic !== 'all' || searchQuery ? 'inline-block' : 'none';
+        resetBtn.style.display = activeTopic !== 'all' || searchQuery || year?.value || role?.value ? 'inline-block' : 'none';
       }
     }
 
@@ -177,7 +195,12 @@ const uniqueTopics = Array.from(topicSet).sort();
       applyFilters();
     });
 
+    year?.addEventListener('change', applyFilters);
+    role?.addEventListener('change', applyFilters);
+
     function resetAll() {
+      if (year) year.value = '';
+      if (role) role.value = '';
       if (searchInput) searchInput.value = '';
       searchQuery = '';
       activeTopic = 'all';
@@ -199,3 +222,7 @@ const uniqueTopics = Array.from(topicSet).sort();
 
   initPubFilters();
 </script>
+
+<style>
+  select.search-input { width: auto; }
+</style>

@@ -15,7 +15,6 @@ export interface Profile {
   location: string;
   email: string;
   siteUrl: string;
-  bioIntroduction: string;
   interests: string[];
   profiles: SocialLink[];
 }
@@ -30,8 +29,6 @@ export const profile: Profile = {
   location: "Shenzhen, Guangdong, China",
   email: "mutalib.cs@gmail.com",
   siteUrl: "https://abdulmutalib.com",
-  bioIntroduction:
-    "I research Computer Vision, 3D Vision, Medical Image Analysis, and Deep Learning Architectures at the Bio-Computing Research Center, HITSZ. My current work explores Semantic-Temporal 3D Gaussian Splatting for surgical anatomy understanding, alongside noise-resilient diagnostic pipelines for neuroimaging and chest radiography.",
   interests: [
     "Computer Vision",
     "3D Vision & Gaussian Splatting",

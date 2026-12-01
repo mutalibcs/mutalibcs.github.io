@@ -1,0 +1,25 @@
+---
+import { profile } from '../data/profile';
+import { toUrl } from '../utils/paths';
+
+interface Props {
+  subject?: string;
+  class?: string;
+  style?: string;
+}
+
+const { subject, class: className, style } = Astro.props;
+const [mailbox, domain] = profile.email.split('@');
+---
+
+<a href={toUrl('/contacts/#email')} class={className} style={style} data-mailbox={mailbox} data-mail-domain={domain} data-mail-subject={subject}>
+  <slot>Email</slot>
+</a>
+
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-mailbox]')) {
+    const { mailbox, mailDomain, mailSubject } = link.dataset;
+    const subject = mailSubject ? '?subject=' + encodeURIComponent(mailSubject) : '';
+    link.href = `mailto:${mailbox}@${mailDomain}${subject}`;
+  }
+</script>

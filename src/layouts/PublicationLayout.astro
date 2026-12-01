@@ -1,10 +1,11 @@
 ---
+import EmailLink from '../components/EmailLink.astro';
 import BaseLayout from './BaseLayout.astro';
 import ScholarMeta from '../components/ScholarMeta.astro';
 import CitationTools from '../components/CitationTools.astro';
 import { generateBibTeX, generatePlainCitation } from '../utils/citation';
 import { toUrl, toAbsoluteUrl, SITE_ORIGIN } from '../utils/paths';
-import { profile } from '../data/profile';
+import { gestureDatasets } from '../data/datasets';
 import type { CollectionEntry } from 'astro:content';
 
 export interface Props {
@@ -13,7 +14,9 @@ export interface Props {
 
 const { pub } = Astro.props;
 const data = pub.data;
+const repro = data.repro;
 const slug = pub.id.replace(/\.md$/, '');
+const review = slug === 'hand-gesture-recognition-review';
 const isSelf = (author: string) => author.toLowerCase().includes('mutalib');
 
 const canonicalUrl = toAbsoluteUrl(`/publication/${slug}/`);
@@ -31,9 +34,11 @@ const scholarlyJsonLd = {
   name: data.title,
   author: data.authors.map((name) => ({
     '@type': 'Person',
-    name: name
+    name,
+    ...(isSelf(name) && { '@id': toAbsoluteUrl('/#person') })
   })),
   datePublished: data.date,
+  dateModified: data.updated,
   isPartOf: {
     '@type': data.type === 'journal' ? 'Periodical' : (data.type === 'book' ? 'Book' : 'Conference'),
     name: venueName
@@ -47,6 +52,7 @@ const scholarlyJsonLd = {
   title={data.title}
   description={data.summary}
   type="article"
+  image={`/publication/${slug}/share.png`}
   canonicalUrl={canonicalUrl}
   jsonLd={scholarlyJsonLd}
 >
@@ -109,15 +115,17 @@ const scholarlyJsonLd = {
       {data.doi && (
         <div style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem;">
           <strong>DOI:</strong>{' '}
-          {data.publisherUrl ? (
-            <a href={data.publisherUrl} target="_blank" rel="noopener noreferrer">{data.doi}</a>
-          ) : (
-            <span>{data.doi}</span>
-          )}
+          <a href={`https://doi.org/${data.doi}`} target="_blank" rel="noopener noreferrer">{data.doi}</a>
         </div>
       )}
 
+      <p><strong>Published</strong> <time datetime={data.date}>{data.date}</time>
+        {data.updated && <> · <strong>Page updated</strong> <time datetime={data.updated}>{data.updated}</time></>}
+      </p>
+      {data.doi && <p hidden data-citation-count={slug} data-citations-url={toUrl('/citations.json')}><a></a></p>}
       <div class="paper-action-toolbar">
+        {data.preprintUrl && <a href={data.preprintUrl} class="pub-action-btn">Preprint</a>}
+        {data.codeArchiveUrl && <a href={data.codeArchiveUrl} class="pub-action-btn">Archived code and data</a>}
         {data.localPdf && (
           <a href={toUrl(data.localPdf)} target="_blank" rel="noopener noreferrer" class="pub-action-btn primary-action">
             <span>📄 View {data.pdfVersionLabel || 'Full Text (PDF)'}</span>
@@ -137,9 +145,9 @@ const scholarlyJsonLd = {
         )}
 
         {!data.localPdf && (
-          <a href={`mailto:${profile.email}?subject=Author%20Copy%20Request%20-%20${encodeURIComponent(data.title)}`} class="pub-action-btn">
+          <EmailLink subject={`Author Copy Request - ${data.title}`} class="pub-action-btn">
             <span>✉️ Request Author Copy</span>
-          </a>
+          </EmailLink>
         )}
 
         <a href={`#citation-section-${slug}`} class="pub-action-btn">
@@ -148,12 +156,58 @@ const scholarlyJsonLd = {
       </div>
     </header>
 
-    <!-- Main Markdown Body (Abstract, Research Brief, etc.) -->
+    <!-- Author-written abstract -->
     <div class="paper-content-body">
       <slot />
     </div>
+
+    {repro?.medical && <p>Retrospective benchmark data. For research use only. Do not use these models for clinical decisions.</p>}
+
+    {review && (
+      <section class="portfolio-section" aria-labelledby="review-methods">
+        <h2 id="review-methods">Review methods</h2>
+        <p>The review synthesizes 252 peer-reviewed articles published from 1995 to 2024. The published paper gives the final study count and lists these author keywords: hand gesture recognition, deep learning, LSTM, multimodal fusion, and lightweight architectures. Search databases, exact queries, screening-stage counts, and complete inclusion and exclusion rules remain unconfirmed.</p>
+        <table class="dataset-comparison">
+          <caption>Gesture recognition benchmark comparison</caption>
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Modalities</th><th scope="col">Classes</th><th scope="col">Samples</th></tr></thead>
+          <tbody>
+            {gestureDatasets.map((dataset) => (
+              <tr>
+                <th scope="row"><a href={dataset.source}>{dataset.name}</a></th>
+                <td>{dataset.modality}</td>
+                <td>{dataset.classes}</td>
+                <td>{dataset.samples?.toLocaleString('en')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <a href={toUrl('/downloads/gesture-datasets.csv')} download>Download the dataset comparison (CSV)</a>
+        <p><a href={toUrl('/research/#open-questions')}>Research directions for generalization, occlusion, and low-power inference</a></p>
+      </section>
+    )}
 
     <!-- Citation Tools -->
     <CitationTools bibtex={bibtex} plainCitation={plainCitation} slug={slug} />
   </article>
 </BaseLayout>
+
+<script>
+  const entry = document.querySelector<HTMLElement>('[data-citation-count]');
+  const url = entry?.dataset.citationsUrl;
+  const slug = entry?.dataset.citationCount;
+  if (entry && url && slug) {
+    fetch(url).then(async (response) => {
+      if (!response.ok) return;
+      const data = await response.json();
+      const citation = data.counts?.[slug];
+      const link = entry.querySelector('a');
+      if (!link || !citation) return;
+      link.href = citation.url;
+      link.textContent = `OpenAlex citations: ${citation.count}`;
+      link.title = `Updated ${data.updated}`;
+      entry.hidden = false;
+    }).catch(() => {
+      // Keep the paper accessible when citation data is unavailable.
+    });
+  }
+</script>

@@ -3,7 +3,7 @@
   "short_name": "Mutalib Portfolio",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf8f5",
+  "background_color": "#ffffff",
   "theme_color": "#0f5953",
   "icons": [
     {

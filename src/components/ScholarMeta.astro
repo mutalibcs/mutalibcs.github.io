@@ -33,7 +33,7 @@ const {
 let firstPage = '';
 let lastPage = '';
 if (pages) {
-  const parts = pages.split('-');
+  const parts = pages.split(/[-–—]/);
   firstPage = parts[0]?.trim() || '';
   lastPage = parts[1]?.trim() || '';
 }

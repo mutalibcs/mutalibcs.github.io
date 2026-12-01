@@ -132,3 +132,7 @@ git push origin master
 
 ## 🔒 Security & Privacy Notice
 All legacy configuration files, credentials, IELTS documents, and recommendation letters have been backed up securely to a private local directory outside the repository and removed from the working tree. All build artifacts in `dist/` are automatically audited by `npm run validate` to guarantee that no sensitive files or development references leak into production.
+
+## Annual maintenance
+
+Use the [annual portfolio review](docs/ANNUAL_REVIEW.md) to review publications, profile details, links, and integrations.

@@ -62,7 +62,7 @@ if (!is404) {
 <meta property="og:site_name" content="Md Abdul Mutalib" />
 
 <!-- Twitter / X -->
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content={type === 'article' ? 'summary_large_image' : 'summary'} />
 {resolvedCanonical && <meta name="twitter:url" content={resolvedCanonical} />}
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={description} />

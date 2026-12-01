@@ -19,9 +19,8 @@ const { bibtex, plainCitation, slug } = Astro.props;
         class="pub-action-btn"
         id={`btn-copy-citation-${slug}`}
         data-text={plainCitation}
-        aria-label="Copy plain text citation to clipboard"
       >
-        <span>📋 Copy Citation</span>
+        <span><span aria-hidden="true">📋</span> Copy Citation</span>
       </button>
 
       <button
@@ -29,18 +28,16 @@ const { bibtex, plainCitation, slug } = Astro.props;
         class="pub-action-btn"
         id={`btn-copy-bibtex-${slug}`}
         data-bibtex={bibtex}
-        aria-label="Copy BibTeX code to clipboard"
       >
-        <span>🏷️ Copy BibTeX</span>
+        <span><span aria-hidden="true">🏷️</span> Copy BibTeX</span>
       </button>
 
       <a
         href={toUrl(`/publication/${slug}/cite.bib`)}
         download={`${slug}.bib`}
         class="pub-action-btn"
-        aria-label="Download BibTeX file"
       >
-        <span>⬇️ Download .bib</span>
+        <span><span aria-hidden="true">⬇️</span> Download .bib</span>
       </a>
 
       <span class="toast-feedback" id={`feedback-${slug}`} role="status" aria-live="polite"></span>

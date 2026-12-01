@@ -1,14 +1,15 @@
 ---
+import EmailLink from './EmailLink.astro';
 import type { CollectionEntry } from 'astro:content';
 import { toUrl } from '../utils/paths';
-import { profile } from '../data/profile';
 
 export interface Props {
   pub: CollectionEntry<'publications'>;
   featuredHighlight?: boolean;
+  heading?: 'h2' | 'h3';
 }
 
-const { pub, featuredHighlight = false } = Astro.props;
+const { pub, featuredHighlight = false, heading: Heading = 'h3' } = Astro.props;
 const data = pub.data;
 const slug = pub.id.replace(/\.md$/, '');
 const isSelf = (author: string) => author.toLowerCase().includes('mutalib');
@@ -25,8 +26,9 @@ const typeLabel = data.type === 'journal'
   data-title={data.title.toLowerCase()}
   data-authors={data.authors.join(' ').toLowerCase()}
   data-venue={data.venue.toLowerCase()}
-  data-topics={data.topics.join(' ').toLowerCase()}
+  data-topics={data.topics.join('|').toLowerCase()}
   data-year={data.year}
+  data-role={data.firstAuthor ? 'first' : 'coauthor'}
   data-type={data.type}
 >
   <div class="pub-meta-top">
@@ -47,9 +49,9 @@ const typeLabel = data.type === 'journal'
     )}
   </div>
 
-  <h3 class="pub-title">
+  <Heading class="pub-title">
     <a href={toUrl(`/publication/${slug}/`)}>{data.title}</a>
-  </h3>
+  </Heading>
 
   <div class="pub-authors">
     {data.authors.map((author, idx) => (
@@ -79,7 +81,7 @@ const typeLabel = data.type === 'journal'
 
   <div class="pub-actions">
     <a href={toUrl(`/publication/${slug}/`)} class="pub-action-btn primary-action">
-      <span>Read Abstract & Brief &rarr;</span>
+      <span>Read Abstract &rarr;</span>
     </a>
 
     {data.localPdf && (
@@ -101,9 +103,9 @@ const typeLabel = data.type === 'journal'
     )}
 
     {!data.localPdf && (
-      <a href={`mailto:${profile.email}?subject=Author%20Copy%20Request%20-%20${encodeURIComponent(data.title)}`} class="pub-action-btn">
+      <EmailLink subject={`Author Copy Request - ${data.title}`} class="pub-action-btn">
         <span>✉️ Request Author Copy</span>
-      </a>
+      </EmailLink>
     )}
 
     <a href={toUrl(`/publication/${slug}/#citation-section-${slug}`)} class="pub-action-btn">

@@ -1,0 +1,17 @@
+---
+import type { news } from '../data/news';
+
+interface Props {
+  entries: typeof news;
+}
+
+const { entries } = Astro.props;
+---
+
+<ul class="portfolio-timeline">
+  {entries.map((item, index) => (
+    <li class:list={['news-item', { 'news-item-recent': index < 3 }]}>
+      <time datetime={item.date}>{item.label}</time> · {item.text}
+    </li>
+  ))}
+</ul>

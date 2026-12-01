@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsList from '../components/NewsList.astro';
+import { news } from '../data/news';
+---
+
+<BaseLayout title="News" description="Research, publications, and academic updates from Md Abdul Mutalib.">
+  <div class="container">
+    <h1>News</h1>
+    <NewsList entries={news} />
+  </div>
+</BaseLayout>

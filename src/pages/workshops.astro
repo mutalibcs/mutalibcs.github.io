@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+import { toUrl } from '../utils/paths';
+
+const title = 'China Scholarship Workshop 2027–2028';
+const resources = '/workshops/china-scholarship-2027-28/';
+const slides = toUrl(resources + 'slides.pdf');
+const topics = [
+  'CSC, CAS-ANSO, and university scholarships',
+  'Application documents and contacting supervisors',
+  'Using official sources and avoiding scholarship scams'
+];
+---
+
+<BaseLayout title="Talk and Workshops" description="Slides and resources from talks and workshops led by Md Abdul Mutalib.">
+  <div class="container">
+    <header class="workshops-intro">
+      <h1>Talk and Workshops</h1>
+      <p>Selected talks and workshops I have delivered.</p>
+    </header>
+
+    <article class="workshop-card" aria-labelledby="workshop-title">
+      <div class="workshop-details">
+        <h2 id="workshop-title">{title}</h2>
+        <dl class="workshop-meta">
+          <div><dt>Presenter</dt><dd>{profile.name}</dd></div>
+          <div><dt>Format</dt><dd>Online workshop</dd></div>
+        </dl>
+        <p class="workshop-summary">A guide to funding options for graduate study in China and preparing a scholarship application.</p>
+        <h3>Topics covered</h3>
+        <ul class="workshop-topics">
+          {topics.map((topic) => <li>{topic}</li>)}
+        </ul>
+      </div>
+
+      <figure class="workshop-slides">
+        <img
+          src={toUrl(resources + 'cover.webp')}
+          alt="Title slide with the text A to Z Guideline for Higher Study Abroad & Scholarships"
+          width="960"
+          height="540"
+          decoding="async"
+        />
+        <figcaption>
+          <span>Workshop slides · PDF · 24 pages</span>
+          <div class="workshop-actions">
+            <a href={slides} class="btn-primary">View slides</a>
+            <a href={slides} download="China_Scholarship_Workshop_2027-28.pdf" class="btn-secondary">Download PDF</a>
+          </div>
+        </figcaption>
+      </figure>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .workshops-intro {
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .workshops-intro h1 {
+    margin: 0 0 0.45rem;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+  }
+
+  .workshops-intro p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .workshop-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 2.75rem);
+    padding: clamp(1.1rem, 4vw, 2rem);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .workshop-details h2 {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .workshop-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.6rem;
+    margin: 0 0 1rem;
+  }
+
+  .workshop-meta dt {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .workshop-meta dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .workshop-summary {
+    margin-bottom: 1rem;
+    color: var(--text-secondary);
+  }
+
+  .workshop-details h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+  }
+
+  .workshop-topics {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    color: var(--text-secondary);
+  }
+
+  .workshop-slides {
+    margin: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .workshop-slides img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .workshop-slides figcaption {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.9rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .workshop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 680px) {
+    .workshop-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

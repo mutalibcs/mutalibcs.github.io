@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { cvData } from '../data/cv';
+import { openQuestions, researchThemes } from '../data/research';
+import { toUrl } from '../utils/paths';
+
+const papers = await getCollection('publications');
+const pneumonia = papers.find(({ data }) => data.isLead);
+const service = [
+  ...cvData.experience.filter(({ category }) => category === 'professional'),
+  ...cvData.extracurricular
+];
+---
+
+<BaseLayout title="Research" description="Research timeline, themes, open questions, presentations, and academic service.">
+  <div class="container">
+    <h1>Research</h1>
+    <nav aria-label="On this page">
+      <a href="#timeline">Timeline</a> · <a href="#research-map">Research map</a> ·
+      <a href="#open-questions">Open questions</a> · <a href="#talks">Talks and posters</a> · <a href="#service">Service</a>
+    </nav>
+
+    <section class="portfolio-section" id="timeline">
+      <h2>From an undergraduate thesis to a conference paper</h2>
+      <ol class="portfolio-timeline">
+        <li><strong>2019–2024</strong> · Undergraduate pneumonia detection thesis at NEUB. The project compared conventional machine learning and deep learning approaches for chest radiographs.</li>
+        <li><strong>2026</strong> · {pneumonia && <a href={toUrl(`/publication/${pneumonia.id}/`)}>{pneumonia.data.title}</a>}. The conference paper evaluated a dedicated denoising stage against a CNN-only baseline.</li>
+      </ol>
+    </section>
+
+    <section class="portfolio-section" id="research-map">
+      <h2>Research map</h2>
+      {researchThemes.map((theme) => (
+        <details class="pub-card">
+          <summary>{theme.title}</summary>
+          <p>{theme.text}</p>
+          <ul>
+            {papers.filter(({ id }) => theme.papers.includes(id)).map(({ id, data }) => (
+              <li><a href={toUrl(`/publication/${id}/`)}>{data.title}</a><br />{data.authors.join(', ')}</li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </section>
+
+    <section class="portfolio-section" id="open-questions">
+      <h2>Open research questions</h2>
+      <p>Possible directions arising from the <a href={toUrl('/publication/hand-gesture-recognition-review/#review-methods')}>hand gesture recognition review</a>.</p>
+      <dl class="reproducibility-details">
+        {openQuestions.map(({ title, text }) => <><dt>{title}</dt><dd>{text}</dd></>)}
+      </dl>
+    </section>
+
+    <section class="portfolio-section">
+      <h2>Work in progress</h2>
+      {cvData.experience.filter(({ project, period }) => project && period.endsWith('Present')).map((entry) => (
+        <article class="pub-card">
+          <h3>{entry.project}</h3>
+          <p>Ongoing research · {entry.organization}</p>
+          <p>{entry.highlights[0]}</p>
+        </article>
+      ))}
+    </section>
+
+    <section class="portfolio-section" id="talks">
+      <h2>Talks and posters</h2>
+      <p><a href={toUrl('/workshops/')}>View the Talk and Workshops archive</a> for slides and resources.</p>
+      <ul class="portfolio-timeline">
+        {cvData.presentations.map((entry) => (
+          <li><strong>{entry.title}</strong><br />{entry.year} · {entry.event} · {entry.role}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="portfolio-section" id="service">
+      <h2>Academic service and mentoring</h2>
+      <ul class="portfolio-timeline">
+        {service.map((entry) => (
+          <li><strong>{entry.role}</strong> · {entry.organization} · {entry.period}<br />{entry.highlights[0]}</li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

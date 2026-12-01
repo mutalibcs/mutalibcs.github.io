@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { datasets } from '../data/datasets';
+import { toUrl } from '../utils/paths';
+const publications = await getCollection('publications');
+---
+
+<BaseLayout title="Datasets" description="Data sources used or reviewed in Md Abdul Mutalib’s research, with access and reuse information.">
+  <div class="container">
+    <h1>Datasets</h1>
+    <div class="portfolio-grid">
+      {Object.entries(datasets).map(([key, dataset]) => (
+        <article class="pub-card">
+          <h2>{dataset.name}</h2>
+          <p>{dataset.modality}. {dataset.terms}</p>
+          {dataset.source && <p><a href={dataset.source}>Dataset source</a></p>}
+          <ul>
+            {publications.filter((paper) => paper.data.repro?.datasets.includes(key)).map((paper) => (
+              <li><a href={toUrl(`/publication/${paper.id}/`)}>{paper.data.title}</a></li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

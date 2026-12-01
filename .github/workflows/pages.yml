@@ -5,6 +5,8 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  schedule:
+    - cron: '23 4 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -34,10 +36,18 @@ jobs:
         run: npm run check
 
       - name: Build Astro site
+        env:
+          PUBLIC_PLAUSIBLE_SCRIPT: ${{ vars.PUBLIC_PLAUSIBLE_SCRIPT }}
         run: npm run build
 
       - name: Run Quality and Security Validations
         run: npm run validate
+
+      - name: Refresh OpenAlex citation counts
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: npm run refresh:citations
 
       - name: Upload Pages Artifact
         if: github.event_name != 'pull_request'
@@ -60,3 +70,35 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+
+  check-links:
+    name: Check Publication Links
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: validate-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Download Pages artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+
+      - name: Extract Pages artifact
+        run: mkdir -p dist && tar -xf artifact.tar -C dist
+
+      - name: Check publication links
+        run: npm run check:links

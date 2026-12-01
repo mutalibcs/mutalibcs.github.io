@@ -30,6 +30,20 @@ const publications = defineCollection({
     isLead: z.boolean().default(false),
     topics: z.array(z.string()),
     summary: z.string(),
+    updated: z.iso.date().optional(),
+    preprintUrl: z.url().optional(),
+    codeArchiveUrl: z.url().optional(),
+    repro: z.object({
+      datasets: z.array(z.string()),
+      split: z.string().optional(),
+      preprocessing: z.string().optional(),
+      settings: z.string().optional(),
+      seed: z.string().optional(),
+      hardware: z.string().optional(),
+      medical: z.boolean().default(false),
+      steps: z.array(z.string()).min(2),
+      result: z.string()
+    }).optional(),
     legacyRedirects: z.array(z.string()).default([])
   })
 });

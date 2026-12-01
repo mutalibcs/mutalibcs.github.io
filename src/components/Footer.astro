@@ -1,43 +1,61 @@
 ---
+import EmailLink from './EmailLink.astro';
+import { toUrl } from '../utils/paths';
 import { profile } from '../data/profile';
 
 const currentYear = new Date().getFullYear();
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+const siteLinks = [
+  { label: 'Research', path: '/research/' },
+  { label: 'Publications', path: '/publications/' },
+  { label: 'Talk and Workshops', path: '/workshops/' },
+  { label: 'News', path: '/news/' },
+  { label: 'Datasets', path: '/datasets/' },
+  { label: 'Curriculum Vitae', path: '/cv/' },
+  { label: 'Contact', path: '/contacts/' }
+];
 ---
 
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <div class="footer-top">
-      <div>
-        <strong style="display: block; font-size: 1rem; color: var(--text-primary); margin-bottom: 0.35rem;">
-          {profile.name}
-        </strong>
-        <span style="display: block; max-width: 480px; font-size: 0.88rem;">
-          {profile.affiliation} &bull; {profile.department}
-        </span>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-identity">
+        <a class="footer-name" href={toUrl('/')}>{profile.name}</a>
+        <p class="footer-role">{profile.role}</p>
+        <p class="footer-affiliation">
+          {profile.researchCenter}<br />
+          {profile.affiliation}<br />
+          <span class="footer-location">{profile.location}</span>
+        </p>
+        <EmailLink class="footer-email">Send an email <span aria-hidden="true">↗</span></EmailLink>
       </div>
 
-      <ul class="footer-links" aria-label="Academic & Professional Links">
-        {profile.profiles.map((p) => (
-          <li>
-            <a href={p.url} target="_blank" rel="noopener noreferrer">
-              {p.label}
-            </a>
-          </li>
-        ))}
-        <li>
-          <a href={`mailto:${profile.email}`}>Email</a>
-        </li>
-      </ul>
+      <nav class="footer-navigation" aria-labelledby="footer-site-heading">
+        <p class="footer-label" id="footer-site-heading">Portfolio</p>
+        <ul class="footer-links">
+          {siteLinks.map(({ label, path }) => {
+            const href = toUrl(path);
+            const current = currentPath === href.replace(/\/$/, '');
+            return <li><a href={href} aria-current={current ? 'page' : undefined}>{label}</a></li>;
+          })}
+        </ul>
+      </nav>
+
+      <nav class="footer-navigation" aria-labelledby="footer-profiles-heading">
+        <p class="footer-label" id="footer-profiles-heading">Academic profiles</p>
+        <ul class="footer-links">
+          {profile.profiles.map(({ label, url }) => (
+            <li>
+              <a href={url} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
 
     <div class="footer-bottom">
-      <div>
-        &copy; {currentYear} {profile.name}.
-      </div>
-      <div>
-        <a href="#top" style="text-decoration: none;">↑ Back to top</a>
-      </div>
+      <span>&copy; {currentYear} {profile.name}</span>
+      <a href="#top"><span aria-hidden="true">↑</span> Back to top</a>
     </div>
   </div>
 </footer>
-

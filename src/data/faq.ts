@@ -11,7 +11,7 @@ export const researchFaqs: ResearchInquiry[] = [
     answer:
       "Deep convolutional networks excel at detecting localized hierarchical patterns but often miss subtle macroscopic geometric boundaries in heterogeneous tumors. Our QPAIN research pairs an EfficientNetB0 backbone with auxiliary radiomic shape and texture descriptors via an adaptive bottleneck fusion layer, achieving 94.0% binary classification accuracy and 84.5% multiclass classification accuracy across benchmark MRI scans.",
     linkUrl: "/publication/brain-tumor-classification-mri-fusion/",
-    linkLabel: "Read Brain Tumor Paper & Research Brief →"
+    linkLabel: "Read Brain Tumor Paper →"
   },
   {
     question: "How does your review categorize the evolution of Hand Gesture Recognition (HGR)?",

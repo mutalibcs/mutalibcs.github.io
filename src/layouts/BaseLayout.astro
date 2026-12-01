@@ -14,6 +14,9 @@ export interface Props {
 }
 
 const props = Astro.props;
+const plausibleScript = import.meta.env.PUBLIC_PLAUSIBLE_SCRIPT;
+const analyticsEnabled = import.meta.env.PROD
+  && /^https:\/\/plausible\.io\/js\/pa-[a-zA-Z0-9_-]+\.js$/.test(plausibleScript ?? '');
 ---
 
 <!doctype html>
@@ -22,19 +25,81 @@ const props = Astro.props;
     <!-- Prevent theme flash -->
     <script is:inline>
       (function () {
-        const storedTheme = localStorage.getItem('theme');
-        if (storedTheme) {
-          document.documentElement.setAttribute('data-theme', storedTheme);
-        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        } else {
-          document.documentElement.setAttribute('data-theme', 'light');
+        const DAY_START_HOUR = 6;
+        const NIGHT_START_HOUR = 18;
+        const CHECK_INTERVAL_MS = 10 * 60 * 1000;
+        const THEME_KEY = 'theme';
+        const root = document.documentElement;
+        let manualTheme = null;
+
+        try {
+          const storedTheme = localStorage.getItem(THEME_KEY);
+          if (storedTheme === 'light' || storedTheme === 'dark') {
+            manualTheme = storedTheme;
+          }
+        } catch {
+          // Automatic mode still works when storage is unavailable.
         }
+
+        function applyTheme() {
+          const hour = new Date().getHours();
+          const automaticTheme = hour >= DAY_START_HOUR && hour < NIGHT_START_HOUR ? 'light' : 'dark';
+          root.setAttribute('data-theme', manualTheme ?? automaticTheme);
+        }
+
+        applyTheme();
+        window.setInterval(() => {
+          if (manualTheme === null) applyTheme();
+        }, CHECK_INTERVAL_MS);
+
+        document.addEventListener('DOMContentLoaded', () => {
+          const themeToggle = document.getElementById('theme-toggle');
+          if (!themeToggle) return;
+
+          const themeIcon = themeToggle.querySelector('.theme-icon');
+
+          function updateButton() {
+            const automatic = manualTheme === null;
+            const label = automatic ? 'Automatic theme. Switch to the opposite theme' : 'Manual theme. Return to automatic';
+            if (themeIcon) themeIcon.textContent = automatic ? '🌓' : manualTheme === 'dark' ? '🌙' : '☀️';
+            themeToggle.setAttribute('aria-label', label);
+            themeToggle.title = label;
+          }
+
+          updateButton();
+          themeToggle.addEventListener('click', () => {
+            manualTheme = manualTheme === null
+              ? (root.getAttribute('data-theme') === 'light' ? 'dark' : 'light')
+              : null;
+            try {
+              if (manualTheme === null) localStorage.removeItem(THEME_KEY);
+              else localStorage.setItem(THEME_KEY, manualTheme);
+            } catch {
+              // The selected mode still applies on this page when storage is unavailable.
+            }
+            applyTheme();
+            updateButton();
+          });
+        });
       })();
     </script>
 
     <SeoHead {...props} />
     <slot name="head" />
+    {analyticsEnabled && (
+      <>
+        <script is:inline async src={plausibleScript}></script>
+        <script is:inline>
+          window.plausible = window.plausible || function () {
+            (window.plausible.q = window.plausible.q || []).push(arguments);
+          };
+          window.plausible.init = window.plausible.init || function (options) {
+            window.plausible.o = options || {};
+          };
+          window.plausible.init();
+        </script>
+      </>
+    )}
   </head>
   <body id="top">
     <a href="#main-content" class="skip-link">Skip to main content</a>

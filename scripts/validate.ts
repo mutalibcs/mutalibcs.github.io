@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { parse } from 'yaml';
 
 interface ValidationResult {
   passes: string[];
@@ -149,6 +150,9 @@ if (!fs.existsSync(DIST_DIR)) {
     'publications/index.html',
     'cv/index.html',
     'contacts/index.html',
+    'research/index.html',
+    'datasets/index.html',
+    'downloads/gesture-datasets.csv',
     '404.html',
     'robots.txt',
     'sitemap.xml',
@@ -196,8 +200,20 @@ if (!fs.existsSync(DIST_DIR)) {
     }
 
     // Highwire Author check
-    if (!html.includes('name="citation_author"')) {
-      fail(`Missing citation_author meta tag in publication/${slug}`);
+    const frontmatter = mdContent.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    const expectedAuthors: string[] = frontmatter ? parse(frontmatter[1]).authors : [];
+    const actualAuthors = [...html.matchAll(/<meta name="citation_author" content="([^"]*)"[^>]*>/g)].map((tag) =>
+      tag[1].replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
+    );
+    if (!expectedAuthors.length || JSON.stringify(actualAuthors) !== JSON.stringify(expectedAuthors)) {
+      fail(`Citation authors differ from the source record for ${slug}`);
+    } else {
+      pass(`All ${expectedAuthors.length} citation authors verified for ${slug}`);
+    }
+
+    const cardPath = path.join(DIST_DIR, 'publication', slug, 'share.png');
+    if (!html.includes('content="summary_large_image"') || !html.includes(`/publication/${slug}/share.png`) || !fs.existsSync(cardPath)) {
+      fail(`Missing page-specific social card for ${slug}`);
     }
 
     // Highwire Date check
@@ -218,7 +234,7 @@ if (!fs.existsSync(DIST_DIR)) {
         fail(`Unapproved citation_pdf_url tag emitted in publication/${slug}`);
       }
       // Must have Request Author Copy action
-      if (!html.includes('mailto:mutalib.cs@gmail.com') || !html.includes('Request Author Copy')) {
+      if (!html.includes('data-mail-subject=') || !html.includes('Request Author Copy')) {
         fail(`Missing author copy request action for publication/${slug}`);
       } else {
         pass(`Author copy request action verified for ${slug}`);

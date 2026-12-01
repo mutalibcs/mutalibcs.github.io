@@ -29,14 +29,8 @@ Add a new verified peer-reviewed publication to `src/content/publications/<slug>
 - Generate a concise, stable, lowercase URL slug representing the topic/method (e.g., `brain-tumor-classification-mri-fusion` or `two-stage-noise-reduced-pneumonia-detection`).
 - The slug is independent of the filename, but keeping the filename `<slug>.md` ensures clean maintainability.
 
-### Step 3: Author-Written Abstract & Plain-English Research Brief
-- **Abstract:** Extract the exact author-written abstract from the published paper or CrossRef entry.
-- **Plain-English Brief:** Draft a clear 3–5 bullet point research summary ONLY from the actual abstract or paper inspected:
-  - Clinical/Research Motivation
-  - Core Methodological Innovation
-  - Key Validated Findings / Benchmarks
-  - Documented Limitations / Open Questions
-- Never hallucinate performance metrics, author contributions, or uninspected findings.
+### Step 3: Abstract
+Extract the exact author-written abstract from the published paper or Crossref entry.
 
 ### Step 4: Full-Text PDF Policy & Rights Verification
 - Only place a PDF in `public/publication/<slug>/paper.pdf` if it is an approved author-accepted manuscript (AAM) or open-access publisher PDF.
@@ -74,20 +68,10 @@ summary: "One-sentence plain-English summary of the study."
 legacyRedirects: []
 ---
 
-## Author-Written Abstract
+## Abstract
 
 [Full author-written abstract]
 
----
-
-## Plain-English Research Brief
-
-### 1. Research Motivation
-...
-### 2. Methodological Architecture
-...
-### 3. Key Findings
-...
 ```
 
 ### Step 6: Validate & Build

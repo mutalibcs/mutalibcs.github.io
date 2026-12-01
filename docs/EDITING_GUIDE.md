@@ -36,14 +36,9 @@ Adding a publication requires creating a single Markdown file in `src/content/pu
    legacyRedirects: []
    ---
 
-   ## Author-Written Abstract
+   ## Abstract
    [Paste author abstract here]
 
-   ---
-
-   ## Plain-English Research Brief
-   ### 1. Research Question & Clinical Need
-   ...
    ```
 3. Save the file. Running `npm run build` will automatically:
    - Create the permanent URL `/publication/<slug>/`.

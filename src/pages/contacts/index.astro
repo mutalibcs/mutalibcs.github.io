@@ -1,4 +1,5 @@
 ---
+import EmailLink from '../../components/EmailLink.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { profile } from '../../data/profile';
 ---
@@ -17,11 +18,11 @@ import { profile } from '../../data/profile';
 
     <div class="contact-grid">
       <div class="contact-card">
-        <h2 class="contact-card-title">Primary Email</h2>
+        <h2 class="contact-card-title" id="email">Primary Email</h2>
         <p style="margin: 0.5rem 0 0 0; font-size: 1rem;">
-          <a href={`mailto:${profile.email}`} style="font-weight: 600; font-size: 1.1rem;">
-            {profile.email}
-          </a>
+          <EmailLink style="font-weight: 600; font-size: 1.1rem;">
+            {profile.email.replace('@', ' [at] ').replace('.com', ' [dot] com')}
+          </EmailLink>
           <span style="display: block; font-size: 0.88rem; color: var(--text-muted); margin-top: 0.35rem;">
             Best method for academic inquiries, reviews, and collaboration proposals.
           </span>
