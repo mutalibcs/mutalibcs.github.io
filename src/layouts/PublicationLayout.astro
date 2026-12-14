@@ -39,9 +39,18 @@ const scholarlyJsonLd = {
   })),
   datePublished: data.date,
   dateModified: data.updated,
-  isPartOf: {
-    '@type': data.type === 'journal' ? 'Periodical' : (data.type === 'book' ? 'Book' : 'Conference'),
-    name: venueName
+  url: canonicalUrl,
+  identifier: data.doi ? `https://doi.org/${data.doi}` : undefined,
+  pagination: data.pages,
+  publisher: data.publisher ? { '@type': 'Organization', name: data.publisher } : undefined,
+  encoding: data.localPdf ? {
+    '@type': 'MediaObject',
+    encodingFormat: 'application/pdf',
+    contentUrl: toAbsoluteUrl(data.localPdf)
+  } : undefined,
+  isPartOf: data.type === 'book' && !data.bookTitle ? undefined : {
+    '@type': data.type === 'journal' ? 'Periodical' : (data.type === 'book' ? 'Book' : 'CreativeWork'),
+    name: data.bookTitle || venueName
   },
   sameAs: data.publisherUrl || data.repositoryUrl || canonicalUrl,
   description: data.summary
@@ -63,7 +72,10 @@ const scholarlyJsonLd = {
     publicationDate={data.date}
     venueTitle={venueName}
     type={data.type}
-    isJournal={data.type === 'journal'}
+    publisher={data.publisher}
+    bookTitle={data.bookTitle}
+    abstractUrl={canonicalUrl}
+    issn={data.issn}
     volume={data.volume}
     issue={data.issue}
     pages={data.pages}

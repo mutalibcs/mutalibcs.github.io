@@ -2,4 +2,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://abdulmutalib.com/sitemap.xml
-Sitemap: https://abdulmutalib.com/sitemap-index.xml

@@ -13,6 +13,7 @@ export interface PublicationCitationData {
   publisher?: string;
   doi?: string;
   publisherUrl?: string;
+  bookTitle?: string;
   isbn?: string;
 }
 
@@ -40,7 +41,7 @@ export function generateBibTeX(pub: PublicationCitationData, slug: string): stri
   }
 
   if (pub.type === 'book') {
-    fields.push(`  booktitle = {${pub.conference || pub.venue}}`);
+    if (pub.bookTitle) fields.push(`  booktitle = {${pub.bookTitle}}`);
     if (pub.pages) fields.push(`  pages = {${pub.pages}}`);
     fields.push(`  year = {${pub.year}}`);
     fields.push(`  publisher = {${pub.publisher || 'Taylor \\& Francis'}}`);
@@ -69,7 +70,7 @@ export function generatePlainCitation(pub: PublicationCitationData): string {
     if (pub.issue) citation += `(${pub.issue})`;
     if (pub.pages) citation += `, pp. ${pub.pages}`;
   } else if (pub.type === 'book') {
-    citation += `In ${pub.conference || pub.venue}`;
+    citation += pub.bookTitle ? `In ${pub.bookTitle}` : "Book chapter";
     if (pub.pages) citation += `, pp. ${pub.pages}`;
     if (pub.publisher) citation += `. ${pub.publisher}`;
   } else {

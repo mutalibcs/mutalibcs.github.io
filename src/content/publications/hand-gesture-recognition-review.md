@@ -9,7 +9,8 @@ authors:
   - "Mohaiminul Islam"
 type: "journal"
 year: 2025
-date: "2025-05-16"
+date: "2025-05"
+publisher: "Foundation of Computer Science (FCS), NY, USA"
 venue: "International Journal of Computer Applications (IJCA)"
 journal: "International Journal of Computer Applications"
 volume: 187

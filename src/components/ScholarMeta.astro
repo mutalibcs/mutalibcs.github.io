@@ -5,7 +5,10 @@ export interface Props {
   publicationDate: string; // YYYY-MM-DD, YYYY-MM, or YYYY
   venueTitle: string;
   type?: 'journal' | 'conference' | 'preprint' | 'book';
-  isJournal?: boolean;
+  publisher?: string;
+  issn?: string;
+  bookTitle?: string;
+  abstractUrl: string;
   volume?: number | string;
   issue?: number | string;
   pages?: string;
@@ -20,7 +23,7 @@ const {
   publicationDate,
   venueTitle,
   type = 'journal',
-  isJournal = false,
+  publisher, issn, bookTitle, abstractUrl,
   volume,
   issue,
   pages,
@@ -53,13 +56,17 @@ const absolutePdfUrl = pdfUrl
 ))}
 <meta name="citation_publication_date" content={publicationDate.replace(/-/g, '/')} />
 
-{isJournal || type === 'journal' ? (
+{type === 'journal' ? (
   <meta name="citation_journal_title" content={venueTitle} />
 ) : type === 'book' ? (
-  <meta name="citation_inbook_title" content={venueTitle} />
-) : (
+  bookTitle && <meta name="citation_inbook_title" content={bookTitle} />
+) : type === 'conference' && (
   <meta name="citation_conference_title" content={venueTitle} />
 )}
+
+<meta name="citation_abstract_html_url" content={abstractUrl} />
+{publisher && <meta name="citation_publisher" content={publisher} />}
+{issn && <meta name="citation_issn" content={issn} />}
 
 {volume && <meta name="citation_volume" content={String(volume)} />}
 {issue && <meta name="citation_issue" content={String(issue)} />}

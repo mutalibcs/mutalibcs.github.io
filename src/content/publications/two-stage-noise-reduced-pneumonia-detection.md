@@ -1,5 +1,5 @@
 ---
-title: "Two-Stage Noise-Reduced Pneumonia Detection in Chest X-Ray Images Using Denoising Autoencoder–CNN Integration"
+title: "Two-Stage Noise-Reduced Pneumonia Detection in Chest X-Ray Images using Denoising Autoencoder–CNN Integration"
 authors:
   - "Md Abdul Mutalib"
   - "Kopil Das"
@@ -10,7 +10,7 @@ authors:
   - "Md. Alamgir Hossain"
 type: "conference"
 year: 2026
-date: "2026-04"
+date: "2026-04-16"
 venue: "2026 IEEE 2nd International Conference on Quantum Photonics, Artificial Intelligence & Networking (QPAIN)"
 conference: "2026 IEEE 2nd International Conference on Quantum Photonics, Artificial Intelligence & Networking (QPAIN)"
 location: "Chittagong, Bangladesh"

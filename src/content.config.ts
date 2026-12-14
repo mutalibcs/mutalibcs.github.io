@@ -19,6 +19,7 @@ const publications = defineCollection({
     publisher: z.string().optional(),
     location: z.string().optional(),
     issn: z.string().optional(),
+    bookTitle: z.string().optional(),
     isbn: z.string().optional(),
     doi: z.string().optional(),
     publisherUrl: z.string().optional(),

@@ -13,7 +13,7 @@ venue: "Taylor & Francis Book Chapter"
 publisher: "Taylor & Francis"
 pages: "1-16"
 repositoryUrl: "https://www.researchgate.net/publication/396650424_A_Semi-Supervised_and_Explainable_Stacked_Ensemble_Model_for_Multi-Class_Haematological_Disorder_Classification_Using_Complete_Blood_Count_Data"
-localPdf: "/publication/haematological-disorder-classification-cbc/paper.pdf"
+localPdf: "/publication/haematological-disorder-classification-cbc/chapter.pdf"
 pdfVersionLabel: "Full Text (PDF)"
 featured: true
 firstAuthor: false

@@ -1,3 +1,4 @@
+import { readPublicationRecords } from './publication-records';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
@@ -137,13 +138,6 @@ console.log('\n2. Inspecting Production Build Output & Highwire/BibTeX Parity:')
 if (!fs.existsSync(DIST_DIR)) {
   fail(`Production build dist/ does not exist. Run 'npm run build' first.`);
 } else {
-  // Ensure formal sitemap.xml is established before checking critical files
-  const sitemapChunk = path.join(DIST_DIR, 'sitemap-0.xml');
-  const sitemapFormal = path.join(DIST_DIR, 'sitemap.xml');
-  if (fs.existsSync(sitemapChunk) && !fs.existsSync(sitemapFormal)) {
-    fs.copyFileSync(sitemapChunk, sitemapFormal);
-  }
-
   // Check critical indexable pages
   const criticalPages = [
     'index.html',
@@ -194,17 +188,36 @@ if (!fs.existsSync(DIST_DIR)) {
     const html = fs.readFileSync(pubHtmlPath, 'utf-8');
     const mdContent = fs.readFileSync(path.join(PUBS_DIR, file), 'utf-8');
 
-    // Title tag check
-    if (!html.includes('name="citation_title"')) {
-      fail(`Missing citation_title meta tag in publication/${slug}`);
+    const record = parse(mdContent.split(/^---\s*$/m)[1]);
+    const head = html.split('</head>')[0];
+    const tags = [...head.matchAll(/<meta name="citation_([^"]+)" content="([^"]*)"[^>]*>/g)];
+    function values(key: string) {
+      return tags.filter(tag => tag[1] === key).map(tag =>
+        tag[2].replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
+      );
     }
-
-    // Highwire Author check
-    const frontmatter = mdContent.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    const expectedAuthors: string[] = frontmatter ? parse(frontmatter[1]).authors : [];
-    const actualAuthors = [...html.matchAll(/<meta name="citation_author" content="([^"]*)"[^>]*>/g)].map((tag) =>
-      tag[1].replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
-    );
+    const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
+    const root = 'https://abdulmutalib.com' + base;
+    const article = root + 'publication/' + slug + '/';
+    const pdf = record.localPdf && root + record.localPdf.replace(/^\//, '');
+    const [firstpage, lastpage] = record.pages?.split(/\s*[-–—]\s*/) || [];
+    const expected = {
+      title: record.title, publication_date: record.date.replaceAll('-', '/'),
+      abstract_html_url: article, pdf_url: pdf, doi: record.doi,
+      publisher: record.publisher, issn: record.issn, firstpage, lastpage,
+      volume: record.volume, issue: record.issue, inbook_title: record.bookTitle,
+      journal_title: record.type === 'journal' ? record.journal || record.venue : undefined,
+      conference_title: record.type === 'conference' ? record.conference || record.venue : undefined
+    };
+    for (const [key, value] of Object.entries(expected)) {
+      const wanted = value == null ? [] : [String(value)];
+      if (JSON.stringify(values(key)) !== JSON.stringify(wanted)) fail('Incorrect citation_' + key + ' for ' + slug);
+    }
+    if (pdf && (!pdf.startsWith(article) || !html.includes('href="' + new URL(pdf).pathname + '"'))) {
+      fail('Full text must be linked from the article and hosted in its directory for ' + slug);
+    }
+    const expectedAuthors: string[] = record.authors;
+    const actualAuthors = values('author');
     if (!expectedAuthors.length || JSON.stringify(actualAuthors) !== JSON.stringify(expectedAuthors)) {
       fail(`Citation authors differ from the source record for ${slug}`);
     } else {
@@ -216,23 +229,7 @@ if (!fs.existsSync(DIST_DIR)) {
       fail(`Missing page-specific social card for ${slug}`);
     }
 
-    // Highwire Date check
-    if (!html.includes('name="citation_publication_date"')) {
-      fail(`Missing citation_publication_date in publication/${slug}`);
-    }
-
-    // Highwire PDF tag logic: only when localPdf is declared
-    const hasLocalPdf = mdContent.includes('localPdf:');
-    if (hasLocalPdf) {
-      if (!html.includes('name="citation_pdf_url"')) {
-        fail(`Expected citation_pdf_url meta tag missing in publication/${slug}`);
-      } else {
-        pass(`Highwire citation_pdf_url present for ${slug}`);
-      }
-    } else {
-      if (html.includes('name="citation_pdf_url"')) {
-        fail(`Unapproved citation_pdf_url tag emitted in publication/${slug}`);
-      }
+    if (!record.localPdf) {
       // Must have Request Author Copy action
       if (!html.includes('data-mail-subject=') || !html.includes('Request Author Copy')) {
         fail(`Missing author copy request action for publication/${slug}`);
@@ -286,66 +283,49 @@ if (fs.existsSync(sitemapPath)) {
     pass(`Sitemap correctly excludes 404 page.`);
   }
 
-  // Ensure compatibility stubs are excluded from sitemap URLs
-  const locMatches = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
-  const disallowedSitemapPatterns = [
-    '/resume',
-    '/contact.html',
-    '/cv.html',
-    '/about',
-    '/education',
-    '/year-archive',
-    '2026-01-01',
-    '2025-05-16',
-    '2026-04-01'
-  ];
-  let leakFound = false;
-  for (const pat of disallowedSitemapPatterns) {
-    const leakedUrl = locMatches.find((loc) => loc.includes(pat));
-    if (leakedUrl) {
-      fail(`Compatibility redirect leaked into sitemap URL: ${leakedUrl}`);
-      leakFound = true;
+  const urls = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]);
+  const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
+  const root = 'https://abdulmutalib.com' + base;
+  const expected = new Set<string>();
+  for (const file of fs.readdirSync(DIST_DIR, { recursive: true, encoding: 'utf8' })) {
+    const rel = file.split(path.sep).join('/');
+    if (!rel.endsWith('.html')) continue;
+    const html = fs.readFileSync(path.join(DIST_DIR, file), 'utf8');
+    if (html.includes('http-equiv="refresh"')) {
+      const target = html.match(/content="0; url=([^"]+)"/)?.[1];
+      const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
+      if (!target || !canonical || !urls.includes(canonical) ||
+          new URL(target, root).href.split('#')[0] !== canonical) {
+        fail('Invalid redirect or canonical in ' + rel);
+      }
+      continue;
+    }
+    if (path.basename(rel) !== 'index.html') continue;
+    const url = root + rel.replace(/index\.html$/, '');
+    expected.add(url);
+    const tags = html.match(/<link rel="canonical"[^>]*>/g) || [];
+    if (tags.length !== 1 || !tags[0].includes('href="' + url + '"') || html.includes('content="noindex')) {
+      fail('Invalid canonical or noindex on ' + url);
     }
   }
-  if (!leakFound) {
-    pass(`Sitemap cleanly excludes all legacy compatibility redirect routes.`);
+  const documents = ['downloads/Md_Abdul_Mutalib_CV.pdf'];
+  for (const { data } of await readPublicationRecords()) {
+    if (data.localPdf) documents.push(data.localPdf.replace(/^\//, ''));
   }
-
-  // Ensure all PDFs are included in the sitemap
-  const requiredPdfUrls = [
-    '/publication/two-stage-noise-reduced-pneumonia-detection/paper.pdf',
-    '/publication/lake-water-quality-organic-pollution-prediction/paper.pdf',
-    '/publication/brain-tumor-classification-mri-fusion/paper.pdf',
-    '/publication/hand-gesture-recognition-review/paper.pdf',
-    '/publication/air-quality-forecasting-bangladesh/paper.pdf',
-    '/publication/haematological-disorder-classification-cbc/paper.pdf',
-    '/downloads/Md_Abdul_Mutalib_CV.pdf'
-  ];
-
-  let allPdfsFound = true;
-  for (const pdfUrl of requiredPdfUrls) {
-    if (!sitemapXml.includes(pdfUrl)) {
-      fail(`Sitemap missing full-text PDF entry: ${pdfUrl}`);
-      allPdfsFound = false;
-    }
+  for (const file of documents) {
+    expected.add(root + file);
+    if (!fs.existsSync(path.join(DIST_DIR, file))) fail('Missing PDF ' + file);
   }
-  if (allPdfsFound) {
-    pass(`Sitemap includes all ${requiredPdfUrls.length} research & CV PDF full-text entries.`);
+  for (const url of urls) {
+    if (!expected.delete(url)) fail('Unexpected or duplicate sitemap URL ' + url);
   }
-
-  // Establish formal sitemap.xml containing the complete URL set
-  const sitemapFormalPath = path.join(DIST_DIR, 'sitemap.xml');
-  fs.copyFileSync(sitemapPath, sitemapFormalPath);
-  pass(`Created formal sitemap.xml with complete URL set (${requiredPdfUrls.length + 16} entries).`);
-
-  // Update sitemap-index.xml to formally reference sitemap.xml
-  const sitemapIndexPath = path.join(DIST_DIR, 'sitemap-index.xml');
-  if (fs.existsSync(sitemapIndexPath)) {
-    let indexXml = fs.readFileSync(sitemapIndexPath, 'utf-8');
-    indexXml = indexXml.replace('sitemap-0.xml', 'sitemap.xml');
-    fs.writeFileSync(sitemapIndexPath, indexXml, 'utf-8');
-    pass(`Updated sitemap-index.xml to formally reference sitemap.xml.`);
+  for (const url of expected) fail('Missing sitemap URL ' + url);
+  if (fs.readFileSync(path.join(DIST_DIR, 'sitemap.xml'), 'utf8') !== sitemapXml) {
+    fail('Public sitemap differs from the generated sitemap');
   }
+  console.log('  Checked ' + urls.length + ' sitemap entries.');
+} else {
+  fail('Missing generated sitemap-0.xml');
 }
 
 // ---------------------------------------------------------------------

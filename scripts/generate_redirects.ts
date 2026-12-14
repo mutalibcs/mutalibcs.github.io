@@ -83,11 +83,13 @@ if (fs.existsSync(PUBS_DIR)) {
 let generatedCount = 0;
 for (const [stubRelPath, target] of Object.entries(fullRedirectMap)) {
   const finalTarget = toTargetUrl(target);
+  const canonical = new URL(finalTarget, 'https://abdulmutalib.com');
+  canonical.hash = '';
   const fullStubPath = path.join(PUBLIC_DIR, stubRelPath);
 
   // If this target is identical to the stub path itself, abort to avoid infinite loop
-  const stubUrlPath = `/${stubRelPath.replace(/index\.html$/, '').replace(/\.html$/, '')}`;
-  if (target === stubUrlPath || target.replace(/\/$/, '') === stubUrlPath) {
+  const stubUrlPath = `/${stubRelPath.replace(/index\.html$/, '')}`;
+  if (canonical.pathname === toTargetUrl(stubUrlPath)) {
     continue;
   }
 
@@ -98,7 +100,7 @@ for (const [stubRelPath, target] of Object.entries(fullRedirectMap)) {
 <head>
   <meta charset="utf-8">
   <title>Redirecting to ${finalTarget}...</title>
-  <link rel="canonical" href="${finalTarget}">
+  <link rel="canonical" href="${canonical.href}">
   <meta http-equiv="refresh" content="0; url=${finalTarget}">
   <meta name="robots" content="noindex, follow">
 </head>
