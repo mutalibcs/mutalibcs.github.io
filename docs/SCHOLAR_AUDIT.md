@@ -9,7 +9,7 @@ The build compares the citation tags in each HTML head with the publication reco
 | Pneumonia detection | [IEEE deposit](https://api.crossref.org/works/10.1109/QPAIN69676.2026.11546042) confirms seven authors, QPAIN and pages 1–6. Use the deposited title casing and 16 April 2026. Title and authors start on page one. |
 | Air quality forecasting | The seven-page PDF has the title and six authors on page one and identifies ICCCNT in July 2025. Proceedings publication, final pagination and DOI remain unconfirmed. |
 | Lake water quality | The seven-page PDF has the title and seven authors on page one and identifies ICCCNT in July 2025. Proceedings publication, final pagination and DOI remain unconfirmed. |
-| Haematological disorders | The five-author chapter occupies physical pages 5–20, numbered 1–16. The cover, placeholder, contents and blank page remain in paper.pdf. The linked chapter.pdf starts with the chapter title. The book title, publication date, final pagination, ISBN and DOI need publisher confirmation. The date in the site record is provisional. |
+| Haematological disorders | The five-author chapter occupies physical pages 5–20, numbered 1–16. Both the legacy paper.pdf URL and the linked chapter.pdf now serve the chapter starting with its title. The book title, publication date, final pagination, ISBN and DOI need publisher confirmation. The date in the site record is provisional. |
 
 All six linked PDFs have extractable text and are under 5 MB. Retain existing URLs when replacing author copies with verified versions. For the chapter, populate bookTitle only when the actual parent title is known.
 
