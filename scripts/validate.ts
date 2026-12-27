@@ -313,7 +313,6 @@ if (fs.existsSync(sitemapPath)) {
     if (data.localPdf) documents.push(data.localPdf.replace(/^\//, ''));
   }
   for (const file of documents) {
-    expected.add(root + file);
     if (!fs.existsSync(path.join(DIST_DIR, file))) fail('Missing PDF ' + file);
   }
   for (const url of urls) {
