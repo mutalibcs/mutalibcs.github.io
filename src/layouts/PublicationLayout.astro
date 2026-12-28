@@ -82,6 +82,7 @@ const scholarlyJsonLd = {
     doi={data.doi}
     pdfUrl={data.localPdf ? toAbsoluteUrl(data.localPdf) : undefined}
     siteUrl={SITE_ORIGIN}
+    alternatePdfUrls={data.alternatePdfPaths?.map(path => toAbsoluteUrl(path))}
   />
 
   <article class="container">

@@ -25,6 +25,7 @@ const publications = defineCollection({
     publisherUrl: z.string().optional(),
     repositoryUrl: z.string().optional(),
     localPdf: z.string().optional(),
+    alternatePdfPaths: z.array(z.string()).optional(),
     pdfVersionLabel: z.string().optional(),
     featured: z.boolean().default(false),
     firstAuthor: z.boolean().default(false),
